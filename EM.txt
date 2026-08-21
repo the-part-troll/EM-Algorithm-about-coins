@@ -1,0 +1,68 @@
+from random import choices
+from random import sample
+from random import random
+ 
+P_a=random() #为正概率
+P_b=random()   #为正概率
+P=[P_a,P_b]
+ 
+val=[1, 0]
+value_list=[]
+ 
+for i in range(200):        #生成数据的行数
+    value_list.append([])
+    
+    exa = sample(P, 1)
+ 
+    for _ in range(200):    #生成数据的列数
+        value_list[i].append(choices (val, [exa[0], 1 - exa[0]]) [0])
+ 
+print(*value_list, sep='\n')
+#------------------------------------------------------------------
+ 
+pre_a=0.45    #假设A和B抛掷为正的概率
+pre_b=0.4
+ 
+A_Plist=[]
+B_Plist=[]
+ 
+#----------------------对P(a),P(b)的预测计算-------------------------
+ 
+for om in range(10):    #求解次数
+ 
+    SumA_T, SumA_F, SumB_T, SumB_F = 0, 0, 0, 0
+ 
+    for i in value_list:
+        PA = ((pre_a ** (i.count(1))) * ((1 - pre_a) ** (i.count(0)))) / (
+                    ((pre_a ** (i.count(1))) * ((1 - pre_a) ** (i.count(0)))) + (
+                        (pre_b ** (i.count(1))) * ((1 - pre_b) ** (i.count(0)))))
+ 
+        PB = 1 - PA
+#计算每一组数据是A或B抛的概率
+ 
+        A_Plist.append(PA)
+        B_Plist.append(PB)
+ 
+ 
+    for j in range(len(A_Plist)):
+        SumA_T += A_Plist[j] * value_list[j].count(1)
+        SumA_F += A_Plist[j] * value_list[j].count(0)
+ 
+    print("\n\n")
+ 
+    for j in range(len(B_Plist)):
+        SumB_T += B_Plist[j] * value_list[j].count(1)
+        SumB_F += B_Plist[j] * value_list[j].count(0)
+ 
+    pre_a = SumA_T / (SumA_T + SumA_F)
+    pre_b = SumB_T / (SumB_T + SumB_F)
+ 
+ 
+    print(om+1,end='')
+    print("次学习后P（a）和P（b）的更新值：", pre_a, pre_b)
+    print('（较大概率和较小概率）与实际值的百分比差距：',abs(max(P_a,P_b)-max(pre_a,pre_b))/max(P_a,P_b),abs(min(P_a,P_b)-min(pre_a,pre_b))/min(P_a,P_b))
+ 
+    A_Plist.clear()
+    B_Plist.clear()
+ 
+print("\nP(a),P(b)的实际值：",P_a,P_b)
